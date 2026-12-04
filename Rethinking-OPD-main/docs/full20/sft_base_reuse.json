@@ -1,0 +1,20 @@
+{
+  "model_sha256": "6df85b39330e5a425ee36253d0f894e4387e4f0a15b9c53cb467d668e6b3a841",
+  "vllm": "0.13.0",
+  "transformers": "4.57.1",
+  "sources": {
+    "mean12": {
+      "requests": 960,
+      "receipt_sha256": "6eeb09286390818086c3e9cd3d9421a5e4f836ab03a29ac2edf394b24337554d"
+    },
+    "live": {
+      "requests": 54,
+      "receipt_sha256": "d46660baac1315105b8160d92f68ea7a5445bac519f8ba02a828dc1ef76f94a7"
+    },
+    "fixed": {
+      "requests": 54,
+      "receipt_sha256": "2287f882e4b126bd547ba077c2ec36197d6d4bd0ae7a689cb1c9d46e8a66acc6"
+    }
+  },
+  "frozen_manifest_sha256": "70e20881ad7caa092ded938dc6f9e495203c06c24b97c6f88ec8df0b8d3dbd3d"
+}

@@ -1,0 +1,17 @@
+{
+  "sft_updates": 20,
+  "grpo_updates": 20,
+  "independent_regrading_passed": true,
+  "new_capability_samples": 5760,
+  "shared_base_mean12_samples": 960,
+  "monitor_steps": [
+    0,
+    1,
+    5,
+    10,
+    20
+  ],
+  "report": "OPSD_SFT_GRPO_full20_results.html",
+  "report_sha256": "274b8f20d610397c2daeb4317540fd55de0ab01b9b155832c078609306a850e5",
+  "extraction_csv_sha256": "bb798e48ca24a2bde30be9275b28e0b52f07f9ca058fbbc55960493c9a872afb"
+}

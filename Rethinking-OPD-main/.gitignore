@@ -16,3 +16,10 @@ __pycache__/
 *.pt
 *.pth
 *.bin
+
+/model/
+/20261110_sft_grpo_analysis/*.html
+/20261110_sft_grpo_analysis/*.png
+/opsd_full20/OPSD_full20_results.html
+/full20_comparison/OPSD_SFT_GRPO_full20_results*
+/full20_comparison/*_cases.html

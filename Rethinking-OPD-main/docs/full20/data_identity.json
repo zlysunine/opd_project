@@ -1,0 +1,65 @@
+{
+  "official_revisions": [
+    "5cf055d1fe3d7a2eb19719ac020211469736ae44",
+    "83a7f387baaa524a8bda0022eac0541582297103"
+  ],
+  "native_rows": 103022,
+  "shard_sha256": {
+    "train-00000-of-00010.parquet": "d6412432f30425e848a224dc641e681eb1ed51b970d52536eda7daefc01d8c8b",
+    "train-00001-of-00010.parquet": "eef9d3012456239eb0f4cd462ac7bebb7d6c4f675c41329c680ef8a506ded512",
+    "train-00002-of-00010.parquet": "20e4dc6527d94c2057a9b727f8b58994395de602e284b3294f7d2451f75d681a",
+    "train-00003-of-00010.parquet": "c5b20135f93e7890da191973ad77d88e67c95144ccc169ec592489f044e7c38a",
+    "train-00004-of-00010.parquet": "4153e531d78ca278d2e12e6d08099b66126b26b99ca6a92b3d6f95c156818749",
+    "train-00005-of-00010.parquet": "110586bdc6f35b0434bccbd582f1e97e8328da0752ccd36590a50178885f0360",
+    "train-00006-of-00010.parquet": "e39c00ed42a6a1af74ddc042840884a59adcb9139a23f535e399ddf0c292ef76",
+    "train-00007-of-00010.parquet": "fdeb213b5c2d0bb50f1081ae48b7ce4fa38147efe623de5d6d836a32f4044dad",
+    "train-00008-of-00010.parquet": "d8e5b1417f0364312896d259efbea0600c1fac22eacb2f71187c5b0e9704f388",
+    "train-00009-of-00010.parquet": "67639c6620cabce348e91c2cc331c4877307ed1a5d8fbd1c0d7dcca561cea8df"
+  },
+  "membership_sha256": "1cf0f9f27f681978935186bc82512e26687a9b581ad0bb31b3aa940120c5ed05",
+  "counts": {
+    "train": 2814,
+    "validation": 512,
+    "heldout_probe": 50,
+    "train_probe": 4
+  },
+  "aime": 30,
+  "unique_exposures": 160,
+  "duplicate_matches": [
+    {
+      "id": "91bb0e7f8bfe1790d308",
+      "native_rows": [
+        20659,
+        49760
+      ]
+    },
+    {
+      "id": "2495b29f99913fd21d1c",
+      "native_rows": [
+        20295,
+        75960
+      ]
+    },
+    {
+      "id": "2c900913a4ceb86ade2c",
+      "native_rows": [
+        51259,
+        57736
+      ]
+    },
+    {
+      "id": "35456f1683522957252b",
+      "native_rows": [
+        14217,
+        53044
+      ]
+    }
+  ],
+  "split_hashes": {
+    "train.jsonl": "e99d59c915a3019bb60ec9e14b8af9b0c0dd383a3a6de3103be9b5d0de980252",
+    "heldout_probe.jsonl": "a4b33728e9aa8d9dc0a792baa6b26f30b921cb97ebeae102631df164d300115f",
+    "validation.jsonl": "664c31a379e343fec0c1bdef93e763c89a1c5da52472c9b43339d279aa35fff8",
+    "train_probe.jsonl": "fca77fef1db57a738d2f0737b57e0e3c585b4ef15acc880c5ad804031c3a8278",
+    "aime24.jsonl": "7b20a1cf20b3de60051a3ce90467640852e5086542512037aafe5ab0fd7ae3c9"
+  }
+}

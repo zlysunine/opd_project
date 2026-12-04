@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全参数 OPSD / SFT / GRPO · 20 步配对实验</title><style>${css}
+.figure figcaption{min-height:0}.plot{height:280px}.tablebox{max-width:100%;overflow:auto}.section-head{align-items:center}iframe{width:100%;height:80vh;border:1px solid var(--line)}.sidebar a{padding:8px 12px}section{scroll-margin-top:80px} .stat strong{font-size:clamp(22px,2vw,30px)} .controls label{font-size:13px}.note{overflow-wrap:anywhere}@media(max-width:800px){.topbar{position:static}.stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.sidebar nav{max-width:100%}.plot{height:280px}.hero h1{font-size:28px}}@media print{#explorer{display:none}}
+.plot-heading{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex-wrap:wrap}.plot-heading h3{margin:0}
+.rate-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.rate-grid>figure{min-width:0}.rate-grid img{width:100%;height:auto}.rate-grid[hidden],#extraction-plots:empty{display:none}
+#opsd-teacher{scroll-margin-top:80px}#training-teacher-prompt{max-height:48vh;overflow:auto;border:1px solid var(--line);padding:14px;background:white}
+</style><script id="bundle">${plotly}</script></head><body>
+<aside class="sidebar"><div class="brand">OPSD / SFT / GRPO<small>全参数配对实验</small></div><nav aria-label="报告目录">
+<a href="#overview">研究结论</a><a href="#extraction">三个作答指标</a><a href="#training">在线训练</a><a href="#opsd-teacher">OPSD 教师提示词</a><a href="#teacher-validation">补充验证实验</a><a href="#distribution">固定前缀分布</a><a href="#geometry">表征结构</a><a href="#curvature">轨迹曲率</a><a href="#behavior">自主生成</a><a href="#evidence">预算与验收</a></nav></aside>
+<main><header class="topbar"><span class="title">Qwen3-1.7B-Base · 全参数训练</span><div class="controls"><label>分布与表征题集 <select id="split"><option value="heldout_probe">DeepMath 监测 50 题</option><option value="train_probe">训练池探针 4 题</option></select></label><button onclick="window.print()">打印 / 保存 PDF</button></div></header>
+<div class="hero" id="overview"><h1>相同的 160 道训练题，三种更新目标带来了什么变化？</h1><p>三组各自从同一 Base 独立初始化，使用同一学生提示、同一题序、相同学习率和 20 次更新。SFT 每题只学习一次已验证参考解；OPSD 与 GRPO 各采样 8 条当轮学生回答。</p></div>
+<div class="takeaway"><h2>DeepMath 第 20 步相对 Base 的变化</h2><p>${conclusion}。共同 Base 在 DeepMath 的 mean@12 为 ${base}，AIME24 为 ${base_aime}。各方法差值及按题配对的区间见自主生成一节。</p></div><div class="stats">${cards}</div>
+<section id="extraction"><div class="section-head"><h2>三个作答指标随训练步数的变化</h2><div class="controls"><label>作答来源 <select id="answer-source"><option value="heldout_probe">DeepMath 固定留出题 · 50 题 × 12 次</option><option value="aime24">AIME24 · 30 题 × 12 次</option><option value="heldout_greedy">DeepMath 固定留出题 · 50 题 × 1 次贪心</option><option value="train_probe">固定训练池探针 · 4 题 × 1 次</option><option value="online">当步训练采样 · 8 题 × 8 次</option></select></label></div></div>
+<p>抽取成功率 = 抽取成功数 / 全部回答数。抽取后正确率 = 答对数 / 抽取成功数。总正确率 = 答对数 / 全部回答数。截断回答按原协议判错。抽取成功数为零时，条件正确率显示为缺失。</p>
+<p id="answer-source-note"></p><div id="answer-preview" class="grid rate-grid">${rate_preview}</div><div id="extraction-plots" class="grid rate-grid"></div><details><summary>各步指标与分子、分母</summary><div class="tablebox"><table><thead><tr><th>步</th><th>方法</th><th>答对数</th><th>抽取成功数</th><th>总回答数</th><th>抽取成功率</th><th>抽取后正确率</th><th>总正确率</th></tr></thead><tbody id="answer-rows"></tbody></table></div></details><p>${extraction_csv}</p>
+</section>
+<section id="training"><h2>在线训练：三个目标分别优化了什么？</h2><p class="lead">OPSD 优化教师到学生的全词表前向 KL。SFT 优化参考解 token 的交叉熵。GRPO 按同题 8 条回答的 0/1 奖励标准化优势，优化 clipped policy loss。下图的损失各自按全部有效回答 token 归一化。</p><div id="training-plots" class="grid"></div>
+<div id="opsd-teacher"><h3>OPSD 训练时的教师提示词</h3>
+<p>按训练收据选题，使用原训练函数和该题归档的 DeepMath 参考解重建完整提示词。<code>Reference information:</code> 后是 <code>r1_solution_1</code> 全文。计算蒸馏损失时，师生在 <code>Solution:</code> 之后接入同一条学生回答，教师对回答的每个位置给出下一 token 的分布。</p>
+<label>训练更新步与题目 ID <select id="teacher-question"></select></label>
+<pre id="training-teacher-prompt" tabindex="0">${first_teacher}</pre>
+<p>本轮保存了师生 KL 与熵，教师独立作答的正确率尚待测量。<a href="#teacher-validation">查看补充验证方案</a></p></div></section>
+<section id="teacher-validation">
+<h2>补充验证实验 · OPSD 教师独立作答</h2>
+<p><strong>补充实验已提交。</strong> <a href="run/supplement/results.html">阶段结果与逐题案例</a> · <a href="run/supplement/status.json">查看后台检测状态</a>。全部新增评测和探针分析使用同一批 DeepMath 留出题（50 题）。无特权 Base 是 step 0 的普通学生。Base 教师是相同权重读取参考解后的模型。各步教师均读取同一题的完整 <code>r1_solution_1</code>，从 <code>Solution:</code> 起独立作答。</p>
+<h3>评测节点与工作量</h3>
+<p>早期沿用正式 mean@12 记录点 Base 和 step 5，只新增特权教师的回答。step 10 至 20 含两端，每一步均纳入完整分析。每个节点每个角色采样 50 × 12 = 600 条，使用原评测逐条种子、温度 0.7、top_p 0.95、16,384 token 上限和判分器。</p>
+<div class="tablebox"><table><thead><tr><th>阶段</th><th>新增教师独立回答</th><th>新增学生独立回答</th><th>用途</th></tr></thead><tbody>
+<tr><td>Base、step 5</td><td>1,200</td><td>0，复用已有结果</td><td>早期特权教师正确率和同节点师生差值</td></tr>
+<tr><td>step 10–20，共 11 步</td><td>6,600</td><td>5,400，补 step 11–19</td><td>逐步定位师生作答与分布变化，复用 step 10、20 已有结果</td></tr>
+</tbody></table></div>
+<p>合计新增 13,200 条正式采样。step 11–19 另补 9 × 50 = 450 条学生贪心探针回答，单独计算分布指标。执行时优先完成 Base 与 step 20 的教师生成，以便先查看同题四份原文。</p>
+<h3>step 10–20 的逐步指标</h3>
+<ul><li>师生独立回答分别统计抽取成功率、抽取后的正确率、总正确率和对应计数，报告同一步的师生差值，以及各自相对相同输入条件下 Base 的变化。正确率差按题配对 bootstrap 给出 95% 区间。</li>
+<li>统计平均长度、中位数、P90、截断率、重复四元组比例。保留完整提示词和回答、题目与采样编号、种子、权重标识、抽取答案、判分和停止原因。</li>
+<li>沿用冻结 Base 回答和当步学生贪心回答两种前缀，补齐师生熵、KL、Top-k 重叠及原有分布诊断。按原层和 anchor 补齐隐藏状态位移、CKA、RSA、邻居重叠及轨迹曲率。在线训练 KL、梯度范数等从原始训练记录读取，标明更新步与采样权重。</li></ul>
+<h3>教师答对与答错的配对案例</h3>
+<p>以无特权 Base 为主对照，按题目 ID、采样编号和种子配对，分别建立「Base 答错 → 教师答对」和「Base 答对 → 教师答错」两个案例集。默认查看 step 20，其他已测节点可切换。保留全部符合条件的配对索引；每个方向优先覆盖不同题，展示最多 50 对，有多少展示多少。</p>
+<p>每对展示题目、参考解、标准答案、四份原文（无特权 Base、Base 教师、当步学生、当步教师），以及每种条件在该题 12 次采样中的答对数。另可按 Base 教师作对照，在相同特权条件下查看训练前后的翻转。总体统计覆盖全部 50 道留出题。</p>
+</section>
+<section id="distribution"><h2>固定前缀分布：训练模型离原始 Base 有多远？</h2><p class="lead">三组均在同一条冻结回答、同一无参考解前缀上和 Base 比较。Top-16 交集与熵补充描述候选排序和不确定性。特权教师比较只属于 OPSD。</p><div id="distribution-plots" class="grid"></div></section>
+<section id="geometry"><div class="section-head"><h2>表征结构：逐层查看位移和题间关系</h2><div class="controls"><label>位置 <select id="anchor"><option value="prompt_last">提示末位</option><option value="response_32">回答第 32 位</option><option value="response_128">回答第 128 位</option></select></label><label>指标 <select id="metric"><option value="hidden_relative_l2_to_base">相对 L2</option><option value="hidden_cosine_distance_to_base">余弦距离</option><option value="hidden_nrmse_to_base">隐藏状态 NRMSE</option><option value="linear_cka_to_initial">Linear CKA</option><option value="rsa_rho_to_initial">RSA 相关</option></select></label></div></div>
+<p>逐层比较可切换训练检查点；热图可切换算法。相对 L2 以该题 Base 向量长度归一，隐藏状态 NRMSE 以全部冻结探针的 Base 尺度归一。短回答缺失的位置不参与均值。CKA 和 RSA 比较相同题集的结构。</p><template id="checkpoint-selector"><div class="controls"><label>训练检查点 <select id="checkpoint"></select></label></div></template>
+
+<template id="heat-selector"><div class="controls"><label>热图算法 <select id="arm"><option value="opsd">OPSD</option><option value="sft">SFT</option><option value="grpo">GRPO</option></select></label></div></template><div id="geometry-plots" class="grid"></div></section>
+<section id="curvature"><h2>轨迹曲率：训练改变了哪些层的回答转角？</h2><p class="lead">固定回答窗口为前 256 个 token。在每层沿回答序列测量转角，下面同时呈现实际角度和相对 Base 的变化。</p><div class="grid" id="curvature-plots"></div></section>
+<section id="behavior"><h2>自主生成：把答对次数和不确定性放在一起读</h2><p>每题独立采样 12 次，temperature 0.7、top_p 0.95、生成上限 16,384 tokens。判分包含全部回答。三组使用相同的题目与采样种子。</p><div class="grid" id="behavior-plots"></div>
+<p><a class="btn" href="regression_cases.html">Base 答对 → 训练后答错 · 50 个案例</a> <a class="btn" href="improvement_cases.html">Base 答错 → 训练后答对 · 50 个案例</a></p>
+<div class="reading"><h3>第 20 步相对 Base</h3><p><strong>DeepMath（50 题）</strong>　${dm_readout}</p><p><strong>AIME24（30 题）</strong>　${aime_readout}</p></div>${scores}<h3>第 20 步的按题配对变化</h3><p>同一道题先比较 12 次采样的正确率差，再对题目重采样 10,000 次，报告 95% 区间。提高、持平和降低分别是题目数。三方法两两比较与相对 Base 的变化分别列出。</p>${paired}
+<details><summary>截断、抽取失败和回答长度明细</summary>${outcomes}<p>截断与抽取失败可出现在同一回答，两项计数有重叠。</p></details></section>
+<section id="evidence"><h2>预算与验收</h2>${budget}<p>八张 RTX 4090，FSDP 全参数训练，BF16 计算、FP32 参数和 AdamW 状态。相同 LR 1e−6、恒定学习率、无 warmup、梯度裁剪 1.0。三组均使用种子 42，每种方法各训练一次。预算按题数和更新数对齐，各方法实际处理的 token 数见上表。解读限于这组问题、模型和采样协议。</p><p>两个新方法的 40 条更新收据、权重哈希链、160 个实际训练 ID 和监督位置逐步核对。GRPO 奖励和组内优势独立复算。新增 5,760 条能力评测回答，共享 Base 的 960 条回答经过身份与采样配置核对。OPSD 原实验记录独立保存。</p>
+<p>${csv}</p><details id="explorer"><summary>打开 ${count} 项完整指标与 ${gallery} 张 RSM 图</summary><div id="frame"></div></details></section></main>
+<script type="application/json" id="series">${series}</script><script type="application/json" id="archive">${detailed}</script><script>${js}</script></body></html>

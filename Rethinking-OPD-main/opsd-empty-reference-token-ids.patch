@@ -1,0 +1,99 @@
+--- a/verl/verl/utils/opsd.py
++++ b/verl/verl/utils/opsd.py
+@@ -23,11 +23,13 @@
+ from scripts.research.answer_protocol import build_student_prompt
+ 
+ PRIVILEGE_TEMPLATE = "\n\nReference information (possibly empty):\n{reference}\nSolve the original question using any useful information above."
++PLAIN_REFERENCE_TEMPLATE = "Reference information:\n{reference}\n\n"
+ 
+ 
+ def plain_messages(question):
+     """Base continuation protocol, shared by training and independent probes."""
+-    return [{"role": "user", "content": build_student_prompt(question)}]
++    empty_slot = PLAIN_REFERENCE_TEMPLATE.format(reference="")
++    return [{"role": "user", "content": empty_slot + build_student_prompt(question)}]
+ 
+ 
+ def privileged_messages(messages, reference, prompt_mode="chat"):
+@@ -37,7 +39,12 @@
+             if not isinstance(message["content"], str):
+                 raise ValueError("OPSD currently supports text-only user messages")
+             if prompt_mode == "plain_completion":
+-                message["content"] = f"Reference information:\n{reference}\n\n" + message["content"]
++                empty_slot = PLAIN_REFERENCE_TEMPLATE.format(reference="")
++                if not message["content"].startswith(empty_slot):
++                    raise ValueError("Plain OPSD requires an empty reference slot in the student prompt; "
++                                     "regenerate the prepared prompts with plain_messages")
++                body = message["content"][len(empty_slot):]
++                message["content"] = PLAIN_REFERENCE_TEMPLATE.format(reference=reference) + body
+             elif prompt_mode == "chat":
+                 message["content"] += PRIVILEGE_TEMPLATE.format(reference=reference)
+             else:
+--- a/tests/research/test_answer_protocol.py
++++ b/tests/research/test_answer_protocol.py
+@@ -1,5 +1,6 @@
+ """Format, label semantics, shared grading and durable quality-gate regressions."""
+ import json
++import os
+ from pathlib import Path
+ import tempfile
+ from types import SimpleNamespace
+@@ -18,8 +19,40 @@
+         student=opsd.plain_messages('Q?')
+         self.assertIn('Final answer: \\boxed{YOUR_ANSWER}',student[0]['content'])
+         teacher=opsd.privileged_messages(student,'REFERENCE','plain_completion')
+-        self.assertEqual(teacher[0]['content'],'Reference information:\nREFERENCE\n\n'+student[0]['content'])
++        body=protocol.build_student_prompt('Q?')
++        self.assertEqual(student[0]['content'],'Reference information:\n\n\n'+body)
++        self.assertEqual(teacher[0]['content'],'Reference information:\nREFERENCE\n\n'+body)
++        self.assertEqual(opsd.privileged_messages(student,'','plain_completion'),student)
+         self.assertNotIn('REFERENCE',student[0]['content'])
++
++    @unittest.skipUnless(os.environ.get('OPSD_QWEN_TOKENIZER_DIR'), 'requires local Qwen3-1.7B-Base tokenizer')
++    def test_empty_teacher_matches_student_qwen_rollout_ids(self):
++        import torch
++        from transformers import AutoTokenizer
++
++        tokenizer = AutoTokenizer.from_pretrained(os.environ['OPSD_QWEN_TOKENIZER_DIR'], local_files_only=True)
++        tokenizer.chat_template = (ROOT/'configs/research/plain_completion.jinja').read_text()
++        questions = ['What is 2 + 2?', '求解：\n  三分之一 × 9 = ?',
++                     'Quote “Reference information:”\n\nProblem:\n{x}  ']
++        messages = [opsd.plain_messages(question) for question in questions]
++        responses = torch.tensor([[tokenizer.eos_token_id]] * len(questions))
++        config = dict(prompt_mode='plain_completion', max_teacher_prompt_length=2048)
++        for reference in ('', 'A private worked solution.'):
++            with self.subTest(reference=reference):
++                metadata = [dict(messages=m, privilege_text=reference) for m in messages]
++                teacher = opsd.privileged_batch(metadata, tokenizer, responses, torch.ones_like(responses), config)
++                for i, student in enumerate(messages):
++                    # The rollout dataset renders first, then encodes without special tokens.
++                    text = tokenizer.apply_chat_template(student, tokenize=False, add_generation_prompt=True)
++                    ids = tokenizer.encode(text, add_special_tokens=False)
++                    mask = teacher['attention_mask'][i, :-1].bool()
++                    teacher_ids = teacher['input_ids'][i, :-1][mask].tolist()
++                    if reference:
++                        expected = 'Reference information:\n' + reference + '\n\n' + protocol.build_student_prompt(questions[i])
++                        self.assertEqual(teacher_ids, tokenizer.encode(expected, add_special_tokens=False))
++                        self.assertNotEqual(teacher_ids, ids)
++                    else:
++                        self.assertEqual(teacher_ids, ids)
+ 
+     def test_valid_format_variants_and_nonempty_nested_math(self):
+         cases={r'Final answer: \boxed{42}':'42',
+--- a/tests/research/test_geometry.py
++++ b/tests/research/test_geometry.py
+@@ -159,11 +159,12 @@
+ 
+     def test_base_prompt_and_both_method_objectives(self):
+         messages=opsd.plain_messages('Q?')
+-        self.assertTrue(messages[0]['content'].startswith('Problem:\nQ?\n'))
++        self.assertTrue(messages[0]['content'].startswith('Reference information:\n\n\nProblem:\nQ?\n'))
+         self.assertIn('Final answer: \\boxed{YOUR_ANSWER}',messages[0]['content'])
+         original=messages[0]['content']
+         q=opsd.privileged_messages(messages,'R','plain_completion')
+-        self.assertEqual(q[0]['content'],'Reference information:\nR\n\n'+original)
++        self.assertEqual(q[0]['content'], original.replace('Reference information:\n',
++                                                           'Reference information:\nR', 1))
+         self.assertEqual(messages[0]['content'],original)
+         c=resolve(ROOT/'configs/research/base_geometry.json')
+         validate_experiment(c)

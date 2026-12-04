@@ -1,0 +1,18 @@
+{
+  "train": {
+    "archive": "d818924af8be184161f2cd00e6ec02e857216eedb5d2346c2a699b51863d2924",
+    "reconstruction": "d818924af8be184161f2cd00e6ec02e857216eedb5d2346c2a699b51863d2924"
+  },
+  "validation": {
+    "archive": "b8818d4419cd0270bfd7c38374ad784f708a6d11c81cdba7a3142dca9ea9cbb4",
+    "reconstruction": "b8818d4419cd0270bfd7c38374ad784f708a6d11c81cdba7a3142dca9ea9cbb4"
+  },
+  "heldout_probe": {
+    "archive": "c7a156761f962aa192ddadb7becf84f41eb5bae44e092529f473789ee6ee2d10",
+    "reconstruction": "c7a156761f962aa192ddadb7becf84f41eb5bae44e092529f473789ee6ee2d10"
+  },
+  "train_probe": {
+    "archive": "7eded9e538f815dd3ec0109a368acc61de02985f72e47c81424794fd3318befd",
+    "reconstruction": "7eded9e538f815dd3ec0109a368acc61de02985f72e47c81424794fd3318befd"
+  }
+}

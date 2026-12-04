@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "model_revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+  "dataset": "zwhe99/DeepMath-103K",
+  "dataset_revision": "5cf055d1fe3d7a2eb19719ac020211469736ae44",
+  "aime24_revision": "83a7f387baaa524a8bda0022eac0541582297103",
+  "training_mode": "full",
+  "method": "opsd",
+  "teacher_update_policy": "current_batch_stop_gradient",
+  "loss_type": "forward_kl",
+  "reference_field": "r1_solution_1",
+  "prompt_mode": "plain_completion_shared_reference_slot",
+  "seed": 42, "steps": 20, "batch": 8, "rollouts": 8, "gpus": 8, "microbatch": 1,
+  "max_prompt_length": 2048, "max_teacher_prompt_length": 2048, "max_response_length": 16384,
+  "optimizer": "AdamW", "lr": 1e-6, "betas": [0.9,0.999], "eps": 1e-8, "weight_decay": 0.01,
+  "grad_clip": 1.0, "lr_schedule": "constant", "warmup_steps": 0,
+  "train_temperature": 1.0, "train_top_p": 1.0, "teacher_temperature": 1.0,
+  "activation_checkpointing": true, "mixed_precision": "bfloat16", "optimizer_dtype": "float32",
+  "eval_steps": [0,5,10,20], "eval_samples": 12, "eval_temperature": 0.7, "eval_top_p": 0.95,
+  "monitor_steps": [0,1,5,10,20], "anchors": ["prompt_last","response_32","response_128"],
+  "geometry_window": 256, "metric_eps": 1e-8, "diagnostic_top_k": 16
+}
